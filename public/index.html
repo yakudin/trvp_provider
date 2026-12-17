@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Личный кабинет менеджера интернет-провайдера для распределения заявок на подключение между мастерами."
+    />
+    <title>Распределение заявок мастерам, личный кабинет менеджера</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript-box">
+        <strong>Требуется JavaScript.</strong> Включите JavaScript в браузере,
+        чтобы управлять мастерами и заявками на подключение интернета.
+      </div>
+    </noscript>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1 class="topbar-title">Распределение заявок мастерам</h1>
+          <p class="topbar-subtitle">
+            Личный кабинет менеджера интернет-провайдера на конечный период
+            времени
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="refresh-btn" class="btn btn--ghost">
+            Обновить
+          </button>
+          <button type="button" id="add-master-btn" class="btn btn--ink">
+            Добавить мастера
+          </button>
+        </div>
+      </header>
+
+      <section class="summary-strip" aria-label="Сводка распределения">
+        <div class="stat-cell">
+          <span class="stat-label">Мастеров в списке</span>
+          <span class="stat-value" id="stat-masters">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Назначено заявок</span>
+          <span class="stat-value" id="stat-requests">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Суммарная сложность</span>
+          <span class="stat-value" id="stat-total-units">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Лимит сложности на мастера</span>
+          <span class="stat-value" id="stat-max-load">10</span>
+        </div>
+      </section>
+
+      <section class="alerts-region" aria-label="Уведомления">
+        <div
+          id="alert-banner"
+          class="banner banner--warning"
+          role="alert"
+          aria-live="assertive"
+          hidden
+        >
+          <div class="banner-body">
+            <span class="banner-title" id="alert-title">Предупреждение</span>
+            <span id="alert-message"></span>
+          </div>
+          <button
+            type="button"
+            class="banner-close"
+            id="alert-close-btn"
+            aria-label="Закрыть предупреждение"
+          >
+            Скрыть
+          </button>
+        </div>
+
+        <div
+          id="status-banner"
+          class="banner banner--info"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <div class="banner-body">
+            <span id="status-message"></span>
+          </div>
+          <button
+            type="button"
+            class="banner-close"
+            id="status-close-btn"
+            aria-label="Закрыть уведомление"
+          >
+            Скрыть
+          </button>
+        </div>
+      </section>
+
+      <nav
+        id="masters-nav"
+        class="masters-roster"
+        aria-label="Быстрый переход по мастерам"
+        hidden
+      ></nav>
+
+      <main id="board-root" aria-live="polite">
+        <div class="masters-grid">
+          <article class="master-sheet" aria-hidden="true">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+            <div class="skeleton-line"></div>
+          </article>
+          <article class="master-sheet" aria-hidden="true">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+            <div class="skeleton-line"></div>
+          </article>
+        </div>
+      </main>
+    </div>
+
+    <!-- Диалог добавления / редактирования мастера -->
+    <dialog
+      id="master-dialog"
+      class="app-dialog"
+      aria-labelledby="master-dialog-title"
+    >
+      <form id="master-dialog-form" class="dialog-form" method="dialog">
+        <h2 id="master-dialog-title" class="dialog-title">Добавить мастера</h2>
+        <div class="field" id="master-id-field" hidden>
+          <label class="field-label" for="master-id-readonly">ID мастера</label>
+          <input class="input" id="master-id-readonly" type="text" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label" for="master-fullname-input"
+            >ФИО мастера</label
+          >
+          <input
+            class="input"
+            id="master-fullname-input"
+            name="fullName"
+            type="text"
+            maxlength="200"
+            required
+            placeholder="Например: Соколов Алексей Владимирович"
+          />
+        </div>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="btn btn--ghost"
+            data-close-dialog="master-dialog"
+          >
+            Отмена
+          </button>
+          <button type="submit" class="btn btn--ink" id="master-dialog-submit">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Диалог редактирования заявки -->
+    <dialog
+      id="request-dialog"
+      class="app-dialog"
+      aria-labelledby="request-dialog-title"
+    >
+      <form id="request-dialog-form" class="dialog-form" method="dialog">
+        <h2 id="request-dialog-title" class="dialog-title">
+          Редактировать заявку
+        </h2>
+        <div class="field">
+          <label class="field-label" for="request-id-readonly">ID заявки</label>
+          <input class="input" id="request-id-readonly" type="text" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label" for="request-address-input"
+            >Адрес подключения</label
+          >
+          <input
+            class="input"
+            id="request-address-input"
+            name="address"
+            type="text"
+            maxlength="300"
+            required
+          />
+        </div>
+        <div class="field">
+          <label class="field-label" for="request-difficulty-select"
+            >Сложность подключения</label
+          >
+          <select
+            class="select"
+            id="request-difficulty-select"
+            name="difficultyId"
+            required
+          ></select>
+        </div>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="btn btn--ghost"
+            data-close-dialog="request-dialog"
+          >
+            Отмена
+          </button>
+          <button type="submit" class="btn btn--ink">
+            Сохранить изменения
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Диалог перевода заявки другому мастеру -->
+    <dialog
+      id="transfer-dialog"
+      class="app-dialog"
+      aria-labelledby="transfer-dialog-title"
+    >
+      <form id="transfer-dialog-form" class="dialog-form" method="dialog">
+        <h2 id="transfer-dialog-title" class="dialog-title">
+          Перевести заявку
+        </h2>
+        <p id="transfer-dialog-summary" class="dialog-text"></p>
+        <div class="field">
+          <label class="field-label" for="transfer-target-select"
+            >Новый мастер</label
+          >
+          <select
+            class="select"
+            id="transfer-target-select"
+            name="targetMasterId"
+            required
+          ></select>
+        </div>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="btn btn--ghost"
+            data-close-dialog="transfer-dialog"
+          >
+            Отмена
+          </button>
+          <button type="submit" class="btn btn--ink">Перевести</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Диалог подтверждения удаления -->
+    <dialog
+      id="confirm-dialog"
+      class="app-dialog"
+      aria-labelledby="confirm-dialog-title"
+    >
+      <form id="confirm-dialog-form" class="dialog-form" method="dialog">
+        <h2 id="confirm-dialog-title" class="dialog-title">
+          Подтвердите удаление
+        </h2>
+        <p id="confirm-dialog-message" class="dialog-text"></p>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="btn btn--ghost"
+            data-close-dialog="confirm-dialog"
+          >
+            Отмена
+          </button>
+          <button type="submit" class="btn btn--danger">Удалить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

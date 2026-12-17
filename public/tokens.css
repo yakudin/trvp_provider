@@ -1,0 +1,80 @@
+:root {
+  --color-paper: oklch(97% 0.006 55);
+  --color-paper-2: oklch(94.5% 0.007 55);
+  --color-paper-3: oklch(91.5% 0.009 55);
+  --color-ink: oklch(21% 0.012 38);
+  --color-ink-2: oklch(29% 0.013 40);
+  --color-muted: oklch(47% 0.013 45);
+  --color-rule: oklch(87% 0.009 55);
+  --color-rule-2: oklch(81% 0.011 55);
+
+  --color-accent: oklch(74% 0.125 30);
+  --color-accent-ink: oklch(21% 0.012 38);
+  --color-accent-2: oklch(54% 0.165 29);
+  --color-focus: oklch(54% 0.17 30);
+
+  --color-cotton: oklch(98.8% 0.0045 80);
+  --color-desk: oklch(94.3% 0.008 64);
+  --color-print: oklch(23% 0.012 38);
+  --color-board: oklch(22% 0.011 40);
+  --color-board-type: oklch(96.5% 0.006 70);
+  --color-paid: oklch(55.5% 0.15 33);
+
+  --color-danger-bg: oklch(95.5% 0.028 28);
+  --color-danger-border: oklch(60% 0.15 28);
+  --color-danger-ink: oklch(36% 0.14 27);
+
+  --color-ok-bg: oklch(95.5% 0.024 148);
+  --color-ok-border: oklch(56% 0.1 148);
+  --color-ok-ink: oklch(32% 0.09 148);
+
+  --color-warn-bg: oklch(96% 0.032 68);
+  --color-warn-ink: oklch(38% 0.11 52);
+  --color-backdrop: oklch(21% 0.012 38 / 0.45);
+
+  --shade: 32% 0.03 50;
+  --lit: 100% 0.005 80;
+
+  --font-display:
+    "General Sans", "Golos Text", "Inter", ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+  --font-body: var(--font-display);
+  --font-mono:
+    "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.35rem;
+  --text-xl: 1.75rem;
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --radius-input: 6px;
+  --radius-card: 8px;
+  --radius-stock: 8px;
+  --radius-sheet: 16px;
+  --radius-pill: 999px;
+  --sticky-offset: 52px;
+
+  --edge-stock:
+    inset 0 1px 0 oklch(var(--lit) / 0.9),
+    inset 0 -1px 0 oklch(var(--shade) / 0.07),
+    0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.26);
+  --cast-stock-lift: 10px 9px 18px -8px oklch(var(--shade) / 0.3);
+  --press-groove:
+    inset 1px 1.5px 2px oklch(var(--shade) / 0.16),
+    inset -1px -1px 0 oklch(var(--lit) / 0.9),
+    0 0 0 0.5px oklch(var(--shade) / 0.2);
+
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

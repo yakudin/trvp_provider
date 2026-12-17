@@ -1,0 +1,25 @@
+{
+  "name": "isp-dispatch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Личный кабинет менеджера интернет-провайдера",
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "start": "node src/server.ts",
+    "test": "node --test tests/api.test.ts",
+    "typecheck": "tsc --noEmit",
+    "db:start": "bash scripts/pg-local.sh start",
+    "db:stop": "bash scripts/pg-local.sh stop",
+    "db:status": "bash scripts/pg-local.sh status",
+    "db:migrate": "node src/cli-db.ts migrate",
+    "db:seed": "node src/cli-db.ts seed"
+  },
+  "dependencies": {
+    "postgres": "^3.4.8"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "^5.8.2"
+  }
+}
